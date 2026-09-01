@@ -33,15 +33,16 @@ Default when not specified: `Run and not Ignore and not Bug and not NotImplement
 
 | Step | What it does |
 |---|---|
-| `actions/checkout@v4` | Checks out the repo |
-| `astral-sh/setup-uv@v6` (`enable-cache: true`) | Installs uv and caches the package cache |
+| `actions/checkout@v7` | Checks out the repo |
+| `astral-sh/setup-uv@v10` (`enable-cache: true`) | Installs uv and caches the package cache |
 | `uv sync --frozen` | Installs Python 3.12 (from `.python-version`) and the exact `uv.lock` set — fails if the lock is stale |
-| `actions/setup-node@v4` (Node 20) | Only for the Allure 3 CLI |
+| **Lint** | `ruff check .` · `ruff format --check .` · `mypy` · `python tools/check_steps.py` — fails fast before any HTTP call |
+| `actions/setup-node@v7` (Node 22) | Only for the Allure 3 CLI |
 | **Run tests** | `BASE_URL=$BASE_URL uv run pytest -m "$MARKERS"` |
 | **Generate Allure report** | `npx --yes allure@3 generate allure-results -o allure-report` — `if: always()`, so failed runs still get a report |
-| **Upload allure-results** | Raw JSON results as artifact `allure-results-<run_number>` — 30 day retention |
+| **Upload allure-results** (`upload-artifact@v7`) | Raw JSON results as artifact `allure-results-<run_number>` — 30 day retention |
 | **Prepare deploy directory** | Copies the report into `deploy-root/<run_number>/` and `deploy-root/latest/` |
-| **Deploy to GitHub Pages** | `peaceiris/actions-gh-pages@v3`, single `gh-pages` push with `keep_files: true` — only on `main` |
+| **Deploy to GitHub Pages** | `peaceiris/actions-gh-pages@v4`, single `gh-pages` push with `keep_files: true` — only on `main` |
 
 ### Permissions
 

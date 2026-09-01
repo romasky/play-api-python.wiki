@@ -32,9 +32,10 @@ BASE_URL=https://staging.play-qa.com uv run pytest
 
 ## Verifying Setup (Offline)
 
-Before touching the API, prove that every Gherkin step resolves to exactly one step definition:
+Run the same static gate as CI — lint, format, strict type-check — and prove that every Gherkin step resolves to exactly one step definition:
 
 ```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run python tools/check_steps.py
 # 94 step definitions, 181 scenarios, 1082 steps
 # OK

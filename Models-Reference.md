@@ -114,7 +114,24 @@ assert_messages_have_no_full_body(body)              # every message has body_pr
 
 > `GET /auth/basic` does **not** use the standard envelope (`{ "error": "Unauthorized", "message": … }`) — assert its fields with the generic `Assert field … equals …` step.
 
-This is the main upgrade over the JS port: pydantic reports *every* missing/invalid field in one message, and the contracts are reusable for any 2xx shape you want to lock down.
+### Every 2xx response is contract-checked automatically
+
+`responses.py` also declares contracts for the remaining documented 2xx shapes — `HealthResponse`, `BasicAuthResponse`, `LogoutResponse`, `MailboxResponse`, `MessageResponse` — and a registry mapping endpoints to them:
+
+```python
+_CONTRACTS_2XX = (
+    ("GET",  re.compile(r"/api/v1/health$"),                    HealthResponse),
+    ("POST", re.compile(r"/api/v1/users/create$"),              UserResponse),
+    ("GET",  re.compile(r"/api/v1/mail/[^/]+/messages/[^/]+$"), MessageResponse),
+    …
+)
+
+def contract_for(method: str, path: str) -> type[_Contract] | None: ...
+```
+
+`client.request()` calls `contract_for(method, path)` for every 2xx JSON response and runs `contract.check(body)` inside a nested Allure step `Contract: <Name>`. A field disappearing from `POST /mail/create` therefore fails the request step even in a scenario that only asserts the status code. Endpoints answering with an empty body (DELETE 204, HEAD/GET exists, OPTIONS) have no entry.
+
+This is the main upgrade over the JS port: pydantic reports *every* missing/invalid field in one message, and the schema of each endpoint is verified 181 times per run instead of only where a step asks for it.
 
 ---
 

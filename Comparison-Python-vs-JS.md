@@ -36,8 +36,14 @@ Cucumber's `{string}` type unescapes `\"`; pytest-bdd's `parsers.parse` does not
 ### Raw Authorization headers
 axios trims surrounding whitespace from header values, so JS sent `"Bearer"` for `"Bearer "`. httpx's h11 layer *refuses* such a value (`LocalProtocolError`). `client.request()` trims before sending to reproduce the JS wire behaviour; the outcome (`INVALID_TOKEN_FORMAT`) is identical.
 
-### Response contracts are typed
-The JS `*Response.js` modules check field presence by hand. Python declares the shapes as pydantic models (`ErrorEnvelope`, `UserResponse`, `LoginResponse`, `UsersListResponse`, `MessagesListResponse`); one `check()` reports every violation at once.
+### Response contracts are typed — and applied to every 2xx
+The JS `*Response.js` modules check field presence by hand, only where a step asks. Python declares every documented 2xx shape as a pydantic model (`UserResponse`, `LoginResponse`, `UsersListResponse`, `MailboxResponse`, `MessageResponse`, `MessagesListResponse`, `LogoutResponse`, `HealthResponse`, `BasicAuthResponse`, plus `ErrorEnvelope`) and `client.request()` validates each 2xx JSON body against the matching contract automatically; one `check()` reports every violation at once.
+
+### Test data
+JS uses hand-rolled random strings everywhere. Python uses **Faker** for human-looking, non-unique data (names, message subject/body, sender local part) and keeps random alphanumerics where the API needs uniqueness (`email`, `username`, mailbox `local_part`) or an exact shape (`password`, phone, fake ids).
+
+### Static analysis
+JS has no lint/type gate. Python runs `ruff` (lint + format) and `mypy --strict` in CI before the tests.
 
 ### No `Before` hook for context
 JS needed `Before(scenario → ctx.setScenario(scenario))` to key its local store. The Python context is a function-scoped fixture — a fresh local store per scenario for free.

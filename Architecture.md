@@ -78,6 +78,7 @@ Two functions shared by steps and contracts:
 - Each request is an `allure.step(f"{method} {path}")` — a sub-step nested inside the Gherkin step, with `Query Params`, `Request Headers`, `Request Body`, `Status` and `Response Body` attachments (allure-python has no per-step *parameters*, so small attachments replace JS's `ctx.parameter`)
 - Header values are **trimmed** before sending. h11 (httpx's HTTP/1.1 layer) refuses `"Bearer "` with `LocalProtocolError: Illegal header value`; axios trimmed silently, so this reproduces exactly what the JS port put on the wire. The attachment shows the value as the step wrote it.
 - `bearer_header(token)` adds the `Bearer ` prefix once and raises on `None`
+- Every **2xx JSON** response is validated against its documented contract (`responses.contract_for(method, path)`) inside a nested `Contract: <Name>` sub-step — see [Models Reference](Models-Reference#every-2xx-response-is-contract-checked-automatically)
 
 ### Scenario Context
 Central state store, a function-scoped fixture over a session-scoped global dict. See [Scenario Context](Scenario-Context).
@@ -100,6 +101,7 @@ Feature: When Create user with body and save response as "createRes"
              allure.attach(Request Body)
              _client.request("POST", path, json=body)
              allure.attach(Status), allure.attach(Response Body)
+             with allure.step("Contract: UserResponse"): UserResponse.check(body)
   → ctx.save("createRes", response)
 
 Feature: And Extract "access_token" from "createRes" and save as "token"

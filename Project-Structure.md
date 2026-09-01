@@ -26,9 +26,9 @@ play-api-python/
 │   │   └── client.py                   # httpx wrapper — single request() with Allure step + attachments
 │   ├── models/
 │   │   ├── requests.py                 # CreateUserReq (+ Profile/Contacts/Address/Employment/Settings), LoginReq, CreateMailboxReq, SendMessageReq
-│   │   └── responses.py                # pydantic contracts + assert_* helpers
+│   │   └── responses.py                # pydantic contracts for every 2xx shape + contract_for() registry + assert_* helpers
 │   └── utils/
-│       ├── generator.py                # Random data generators
+│       ├── generator.py                # Test data — Faker for names/text, random alnum for unique/shaped fields
 │       ├── json_path.py                # get_path / has_path — typed dotted-path body checks
 │       └── gherkin.py                  # raw_json() — unescapes `… with raw body "{…}"` step arguments
 │

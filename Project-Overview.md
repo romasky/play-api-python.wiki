@@ -38,7 +38,7 @@ Request bodies are built with pydantic models in `src/play_api/models/requests.p
 `httpx` never raises on 4xx/5xx, so every step receives an `httpx.Response` to assert against — like RestAssured in Java and `validateStatus: () => true` in JS.
 
 ### 4. Typed Assertions, Not Substrings
-Body checks use dotted paths with own-key semantics (`src/play_api/utils/json_path.py`) or pydantic **response contracts** (`ErrorEnvelope`, `UserResponse`, `LoginResponse`, `UsersListResponse`, `MessagesListResponse`). `str(body)` / `json.dumps(body) in …` is never used — `"body"` would match inside `"body_preview"`.
+Body checks use dotted paths with own-key semantics (`src/play_api/utils/json_path.py`) or pydantic **response contracts**. Every documented 2xx shape has a contract, and `client.request()` validates each 2xx response against it automatically — the schema is checked on every call, not only where a step asks. `str(body)` / `json.dumps(body) in …` is never used — `"body"` would match inside `"body_preview"`.
 
 ### 5. Every Negative Asserts Status **and** `error.code`
 A `401` alone can pass for the wrong reason (`Bearer fake_token` → `INVALID_TOKEN`, not `MISSING_TOKEN`). Each negative scenario asserts both, and the step layer can send a request with **no** `Authorization` header or with a **raw** header value.
