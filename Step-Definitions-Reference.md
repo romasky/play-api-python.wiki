@@ -1,6 +1,6 @@
 # Step Definitions Reference
 
-All steps are available in every feature file. Below, `"{x}"` is a double-quoted string argument (Cucumber `{string}`) and `{n}` an unquoted integer (`{int}`, declared as `{n:d}` in `parsers.parse`). The Gherkin phrasing is identical to play-api-js.
+All steps are available in every feature file. Below, `"{x}"` is a double-quoted string argument and `{n}` an unquoted integer (declared as `{n:d}` in `parsers.parse`).
 
 **Context resolution:** any string argument that names a variable is looked up in the [Scenario Context](Scenario-Context) first; if no such key exists the literal text is used. Pick literals that cannot collide with a context key (the bio setter stores `profileBio`, so the literal `"bio"` stays usable).
 
@@ -60,7 +60,7 @@ All steps are available in every feature file. Below, `"{x}"` is a double-quoted
 
 | Step | Description |
 |---|---|
-| `Assert field "{f}" equals "{expected}" in response "{var}"` | `str(value)` equals expected (resolved from context); booleans render as `true`/`false` like JS; array indexes work (`"messages.0.subject"`) |
+| `Assert field "{f}" equals "{expected}" in response "{var}"` | `str(value)` equals expected (resolved from context); booleans render as `true`/`false`; array indexes work (`"messages.0.subject"`) |
 | `Assert field "{f}" is not null in response "{var}"` | Field exists and is not `null` |
 | `Assert field "{f}" contains "{expected}" in response "{var}"` | String field contains substring (e.g. `"error.details"` contains `"bio"`) |
 | `Assert field "{f}" is present in response "{var}"` | Every path segment is a real key (value may be null/empty) |
@@ -234,13 +234,13 @@ Mailbox field checks use the generic steps: `Assert field "token" is not null �
 |---|---|
 | `Send OPTIONS users request and save response as "{var}"` | OPTIONS `/users/options` (returns 204, empty body, via Cloudflare) |
 
-The JS project also defines three OPTIONS-specific assertions that no feature uses; the Python port omits them (no dead steps).
+The response is asserted with the generic steps (`Get and check status code 204 …`, `Assert response body is empty …`).
 
 ---
 
 ## Adding a new step
 
-1. Write the Gherkin first — the phrasing must be shared with the JS/Java projects.
+1. Write the Gherkin first — the feature file is the spec, so phrase the step the way a reader of the scenario would.
 2. Put the definition in the matching module with `parsers.parse('… "{name}" …')`; use `{n:d}` for integers, `parsers.re` only when an argument may be empty, `@step` only when the features use the text after more than one keyword.
 3. Keep the step thin — HTTP via `play_api.api.client`, paths via `play_api.api.paths`, bodies via `models/requests.py`, checks via `models/responses.py` or `json_path`.
 4. `uv run python tools/check_steps.py` must print `OK`.

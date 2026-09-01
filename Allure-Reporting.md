@@ -13,7 +13,7 @@ The report is auto-deployed to GitHub Pages after every push to `main`.
 1. `allure-pytest-bdd` (the Python adapter) is installed as a pytest plugin; `--alluredir allure-results` in `pyproject.toml` enables it for every run
 2. Gherkin `@allure.label.*` tags become labels through the `pytest_bdd_apply_tag` hook in `tests/conftest.py` (the adapter itself only understands `allure_label` markers)
 3. During the run, each scenario writes a `*-result.json` (allure2 format) plus `*-attachment.*` files to `allure-results/`
-4. After the run, `npx allure@3 generate allure-results -o allure-report` builds the HTML report with the **Awesome UI** (`allure.config.js`) — the same Allure 3 CLI the JS project uses
+4. After the run, `npx allure@3 generate allure-results -o allure-report` builds the HTML report with the **Awesome UI** (`allure.config.js`)
 5. CI deploys `allure-report/` to GitHub Pages under `/<run-number>/` and `/latest/`
 
 ---
@@ -58,7 +58,7 @@ Scenario Outline rows appear as separate results with distinct `historyId`s (the
 
 ## Failure Categories
 
-`allure-results/categories.json` (identical to the JS project) maps failure messages to categories:
+`allure-results/categories.json` maps failure messages to categories:
 
 | Category | `matchedStatuses` | Message regex |
 |---|---|---|
@@ -72,7 +72,7 @@ pytest semantics: an `AssertionError` → *failed*, any other exception → *bro
 
 ## Step-Level Attachments
 
-Every HTTP call creates an expandable sub-step nested inside the Gherkin step, with JSON/TEXT attachments — matching the Java and JS report style:
+Every HTTP call creates an expandable sub-step nested inside the Gherkin step, with JSON/TEXT attachments:
 
 ```
 ▶ Given Create minimal user and save response as "createRes"
@@ -100,7 +100,7 @@ with allure.step(f"{method} {path}"):
     return response
 ```
 
-Differences from the JS client: allure-python has no per-step *parameters* (`ctx.parameter`), so `path`/`headers`/`status` are small attachments instead; and `allure.attach` is synchronous, so the "attachment after step closed" race that had to be guarded in JS does not exist.
+allure-python has no per-step *parameters*, so `headers`/`status` are small attachments; `allure.attach` is synchronous, so attachments always land inside the step that created them.
 
 ---
 
@@ -112,7 +112,7 @@ Differences from the JS client: allure-python has no per-step *parameters* (`ctx
 module.exports = { plugins: ["awesome"] };
 ```
 
-The generator is the `allure` npm package (pure JS, no Java) — the only reason Node is installed in CI.
+The generator is the `allure` npm package (pure JavaScript, no JVM required) — the only reason Node is installed in CI.
 
 ---
 

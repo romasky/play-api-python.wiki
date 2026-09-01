@@ -34,7 +34,6 @@ def _rate_limit_pacing(request):
     yield
 ```
 
-This is the port of the two tag-filtered `Before` hooks in the JS `accountsSteps.js`.
 
 ### Why Allure labels, not markers?
 

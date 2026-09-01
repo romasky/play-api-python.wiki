@@ -16,7 +16,7 @@ class _Body(BaseModel):
         return self.model_dump(by_alias=True, exclude_none=True)
 ```
 
-**Key behavior:** `exclude_none=True` strips unset optional fields. `ProfileReq(first_name="John")` serializes to `{"first_name": "John"}` — nothing else is sent. This is the equivalent of JS's `JSON.parse(JSON.stringify(obj))` and Java's `@JsonInclude(NON_NULL)`. Field names are already the API's snake_case keys, so no alias mapping is needed (except `from`).
+**Key behavior:** `exclude_none=True` strips unset optional fields. `ProfileReq(first_name="John")` serializes to `{"first_name": "John"}` — nothing else is sent. Field names are already the API's snake_case keys, so no alias mapping is needed (except `from`).
 
 ### `CreateUserReq`
 
@@ -131,7 +131,7 @@ def contract_for(method: str, path: str) -> type[_Contract] | None: ...
 
 `client.request()` calls `contract_for(method, path)` for every 2xx JSON response and runs `contract.check(body)` inside a nested Allure step `Contract: <Name>`. A field disappearing from `POST /mail/create` therefore fails the request step even in a scenario that only asserts the status code. Endpoints answering with an empty body (DELETE 204, HEAD/GET exists, OPTIONS) have no entry.
 
-This is the main upgrade over the JS port: pydantic reports *every* missing/invalid field in one message, and the schema of each endpoint is verified 181 times per run instead of only where a step asks for it.
+pydantic reports *every* missing/invalid field in one message, and the schema of each endpoint is verified on every call instead of only where a step asks for it.
 
 ---
 

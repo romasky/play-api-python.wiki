@@ -4,7 +4,7 @@
 
 **play-api-python** is a BDD API test automation framework that tests the REST API of [play-qa.com](https://www.play-qa.com) — a user management and temporary mail platform designed for QA practice.
 
-It is the Python port of [play-api-js](https://github.com/romasky/play-api-js) (itself a port of [play-api-java](https://github.com/romasky/play-api-java)). The **feature files are copied verbatim** — the same 181 scenarios, the same expected statuses and `error.code`s — while the step layer, HTTP client, models and reporting are re-implemented on the Python stack: **pytest + pytest-bdd**, **httpx**, **pydantic 2**, **Allure 3**.
+The stack is **pytest + pytest-bdd** for BDD, **httpx** for HTTP, **pydantic 2** for request builders and response contracts, and **Allure 3** for reporting; 181 scenarios in 18 feature files cover 19 endpoints.
 
 ## Goals
 
@@ -12,7 +12,7 @@ It is the Python port of [play-api-js](https://github.com/romasky/play-api-js) (
 - Cover all 19 testable API endpoints with positive, negative, and end-to-end scenarios (181 scenarios)
 - Guard the authentication contract: absent / empty / malformed `Authorization` headers and cross-account (IDOR) attempts must always be rejected with the documented `error.code`
 - Generate **rich Allure HTML reports** (Epic → Suite → SubSuite → Story) with one nested step per HTTP call, automatically published to GitHub Pages
-- Show what the Python ecosystem adds: **typed pydantic contracts** for responses, `exclude_none` request builders, pytest fixtures/markers, `uv` packaging
+- Use the Python ecosystem well: **typed pydantic contracts** for responses, `exclude_none` request builders, pytest fixtures/markers, `uv` packaging, `ruff`/`mypy` as a CI gate
 - Serve as a **QA learning reference** for BDD, test design patterns, and API testing with pytest-bdd
 
 ## What It Tests
@@ -29,13 +29,13 @@ It is the Python port of [play-api-js](https://github.com/romasky/play-api-js) (
 ## Design Philosophy
 
 ### 1. Feature Files Are the Spec
-The 18 `.feature` files are identical to the JS project. Step *phrasing is never changed* to suit Python — when pytest-bdd's matcher disagrees with Cucumber's (keyword typing, escaping, empty strings), the step **definition** adapts. `tools/check_steps.py` proves offline that every one of the 1 082 steps matches exactly one definition.
+The 18 `.feature` files are the executable specification. Step *phrasing is never changed* to suit the implementation — when pytest-bdd's matcher needs special handling (keyword typing, `\"` escaping, empty strings), the step **definition** adapts. `tools/check_steps.py` proves offline that every one of the 1 082 steps matches exactly one definition.
 
 ### 2. No Raw JSON in Steps
-Request bodies are built with pydantic models in `src/play_api/models/requests.py` and serialized with `model_dump(by_alias=True, exclude_none=True)` — unset optional fields are simply absent, mirroring Java's `@JsonInclude(NON_NULL)` and JS's `JSON.parse(JSON.stringify())`. (`… with raw body "{…}"` steps exist only for deliberately malformed payloads.)
+Request bodies are built with pydantic models in `src/play_api/models/requests.py` and serialized with `model_dump(by_alias=True, exclude_none=True)` — unset optional fields are simply absent, never sent as `null`. (`… with raw body "{…}"` steps exist only for deliberately malformed payloads.)
 
 ### 3. Always Get a Response Object
-`httpx` never raises on 4xx/5xx, so every step receives an `httpx.Response` to assert against — like RestAssured in Java and `validateStatus: () => true` in JS.
+`httpx` never raises on 4xx/5xx, so every step receives an `httpx.Response` to assert against — the status code is a value to check, not an exception to catch.
 
 ### 4. Typed Assertions, Not Substrings
 Body checks use dotted paths with own-key semantics (`src/play_api/utils/json_path.py`) or pydantic **response contracts**. Every documented 2xx shape has a contract, and `client.request()` validates each 2xx response against it automatically — the schema is checked on every call, not only where a step asks. `str(body)` / `json.dumps(body) in …` is never used — `"body"` would match inside `"body_preview"`.

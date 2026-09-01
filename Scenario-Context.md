@@ -25,7 +25,7 @@ def ctx(global_ctx) -> ScenarioContext: # fresh local store per scenario, layere
     return ScenarioContext(global_ctx)
 ```
 
-Because the instance is function-scoped, the local store does not need to be keyed by scenario name (the JS module singleton had to, via a `Before` hook calling `setScenario`).
+Because the instance is function-scoped, each scenario gets a fresh local store automatically; no hook has to register "the current scenario".
 
 ## Variable Scoping
 

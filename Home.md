@@ -1,6 +1,6 @@
 # play-api-python Wiki
 
-Welcome to the **play-api-python** project wiki — a complete reference for the Python API test automation framework for [play-qa.com](https://www.play-qa.com). It is the Python port of [play-api-js](https://github.com/romasky/play-api-js) and runs the **same 18 feature files** (181 scenarios) unchanged.
+Welcome to the **play-api-python** project wiki — a complete reference for the Python API test automation framework for [play-qa.com](https://www.play-qa.com): 181 Gherkin scenarios in 18 feature files, 19 endpoints.
 
 ## Navigation
 
@@ -20,7 +20,6 @@ Welcome to the **play-api-python** project wiki — a complete reference for the
 | [Allure Reporting](Allure-Reporting) | Report structure, categories, GitHub Pages |
 | [CI/CD](CI-CD) | GitHub Actions workflow explained |
 | [Configuration Reference](Configuration-Reference) | `.env` variables, `pyproject.toml` pytest options |
-| [Comparison: Python vs JS vs Java](Comparison-Python-vs-JS) | Key differences from the sibling frameworks |
 
 ---
 
@@ -30,5 +29,3 @@ Welcome to the **play-api-python** project wiki — a complete reference for the
 - 🔗 [GitHub Repository](https://github.com/romasky/play-api-python)
 - 🌐 [play-qa.com](https://www.play-qa.com)
 - 📖 [Swagger UI](https://play-qa.com/swagger/index.html)
-- 🟨 [play-api-js (JavaScript version)](https://github.com/romasky/play-api-js)
-- ☕ [play-api-java (Java version)](https://github.com/romasky/play-api-java)

@@ -66,10 +66,8 @@ Guards against auth-bypass and cross-account (IDOR) defects. All `@Negative`, se
 ### The "empty Bearer bypass" report
 An `Authorization: Bearer ` header (empty token, trailing space) was once suspected of bypassing auth. Verified against the live API: it is rejected with `401 INVALID_TOKEN_FORMAT`. The scenarios above are green regression guards — a silent 200/204 would fail them.
 
-### Wire-level note — what Python changes
-axios trims surrounding whitespace from header values, so the JS project always sent `"Bearer"` for `"Bearer "`. httpx does **not** trim — and its HTTP/1.1 layer (h11) goes further: it *refuses* to send a value with surrounding whitespace (`LocalProtocolError: Illegal header value b'Bearer '`), because RFC 7230's field-value grammar excludes it. The first full run of the port failed exactly these six scenarios.
-
-`client.request()` therefore trims header values before sending — reproducing the JS wire behaviour — while the Allure `Request Headers` attachment keeps the value as the step wrote it. Both spell `INVALID_TOKEN_FORMAT` on the server.
+### Wire-level note
+httpx's HTTP/1.1 layer (h11) *refuses* to send a header value with surrounding whitespace (`LocalProtocolError: Illegal header value b'Bearer '`), because RFC 7230's field-value grammar excludes it — the request would never leave the client. `client.request()` therefore trims header values before sending, which is what browsers and mainstream HTTP clients do anyway, so `"Bearer "` reaches the middleware as `"Bearer"`. The Allure `Request Headers` attachment keeps the value as the step wrote it. Both spell `INVALID_TOKEN_FORMAT` on the server.
 
 ---
 

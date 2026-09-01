@@ -1,6 +1,6 @@
 # Feature Files & Coverage
 
-The 18 feature files under `features/play_qa_api/` are **byte-identical** to play-api-js. Scenario phrasing is the shared spec across the Java, JS and Python frameworks.
+The 18 feature files under `features/play_qa_api/` are the executable specification: every status code and `error.code` the API is expected to return is written down here, and the step definitions adapt to the phrasing — never the other way round.
 
 ## Allure Label Hierarchy
 

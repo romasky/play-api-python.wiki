@@ -3,7 +3,7 @@
 ## Layer Diagram
 
 ```
-Feature Files (Gherkin, verbatim from play-api-js)
+Feature Files (Gherkin)
         ↓  pytest-bdd (gherkin-official parser, scenarios() binding)
 Step Definitions (tests/steps/*)  ←→  ScenarioContext fixture (shared state)
         ↓                                    ↓
@@ -22,12 +22,12 @@ Step Definitions (tests/steps/*)  ←→  ScenarioContext fixture (shared state)
 ## Layer Descriptions
 
 ### Feature Files
-Plain-English Gherkin scenarios, unchanged from the JS project. Feature-level tags (`@allure.label.epic/suite/subSuite`) are inherited by every scenario and drive both the Allure tree and the rate-limit pacing fixture.
+Plain-English Gherkin scenarios — the executable specification. Feature-level tags (`@allure.label.epic/suite/subSuite`) are inherited by every scenario and drive both the Allure tree and the rate-limit pacing fixture.
 
 ### Step Definitions
 Six modules under `tests/steps/`, registered as pytest plugins in `conftest.py`. Each step function:
 - receives the `ctx` fixture (`ScenarioContext`) plus the parsed step arguments
-- uses `parsers.parse('… "{var}" …')` for Cucumber's `{string}` and `{n:d}` for `{int}`
+- uses `parsers.parse('… "{var}" …')` for quoted string arguments and `{n:d}` for integers
 - calls `play_api.api.client` and saves the `httpx.Response` into `ctx`
 
 | Module | Responsibility |
@@ -39,7 +39,7 @@ Six modules under `tests/steps/`, registered as pytest plugins in `conftest.py`.
 | `basic_auth_steps.py` | `GET /auth/basic` with credentials, raw header, or no header |
 | `options_steps.py` | `OPTIONS /users/options` |
 
-**Keyword typing.** Unlike Cucumber, pytest-bdd matches a step by text *and* keyword (`And`/`But` inherit the previous keyword). Assertions are `@then`, HTTP actions `@when`/`@given`, and data-setup steps that the features use after Given *and* When/Then (`Extract`, `Generate …`, `Save …`, `Get and check status code`) use the keyword-agnostic `@step`.
+**Keyword typing.** pytest-bdd matches a step by text *and* keyword (`And`/`But` inherit the previous keyword). Assertions are `@then`, HTTP actions `@when`/`@given`, and data-setup steps that the features use after Given *and* When/Then (`Extract`, `Generate …`, `Save …`, `Get and check status code`) use the keyword-agnostic `@step`.
 
 ### Request Models
 `src/play_api/models/requests.py` — pydantic models with `extra="forbid"` and a `to_body()` method:
@@ -49,7 +49,7 @@ def to_body(self) -> dict[str, Any]:
     return self.model_dump(by_alias=True, exclude_none=True)
 ```
 
-`exclude_none` is the equivalent of JS's `JSON.parse(JSON.stringify(obj))` and Java's `@JsonInclude(NON_NULL)`: omitted optional fields are not sent. One model serves several verbs — `CreateUserReq` is used for POST (create), PUT (full update) and PATCH (partial update). `SendMessageReq` maps the Python field `from_` to the JSON key `from` via `Field(alias="from")`.
+`exclude_none` means omitted optional fields are not sent at all (no `null`s). One model serves several verbs — `CreateUserReq` is used for POST (create), PUT (full update) and PATCH (partial update). `SendMessageReq` maps the Python field `from_` to the JSON key `from` via `Field(alias="from")`.
 
 ### Response Contracts
 `src/play_api/models/responses.py` — pydantic models with `extra="allow"` (the API may add fields; the contract asserts the documented ones) and a `check()` classmethod that converts `ValidationError` into a readable `AssertionError`. Steps call the `assert_*` helpers:
@@ -69,14 +69,14 @@ Two functions shared by steps and contracts:
 - `has_path(obj, "profile.bio")` → `True` only if every segment is a real dict key / list index — so `"access_token" is absent` and `"body" is absent` are structural checks, not substring matches.
 
 ### `utils/gherkin.py`
-`raw_json(text)` — Cucumber's `{string}` type unescaped `\"` inside quotes; pytest-bdd hands the step text over verbatim, so the `… with raw body "{\"email\":…}"` arguments are unescaped here before `json.loads`.
+`raw_json(text)` — Gherkin quotes inside a quoted argument are written as `\"`; pytest-bdd hands the step text over verbatim, so the `… with raw body "{\"email\":…}"` arguments are unescaped here before `json.loads`.
 
 ### HTTP Client
 `src/play_api/api/client.py` wraps a single `httpx.Client`. Key decisions:
 - httpx never raises on 4xx/5xx — all assertions run on `Response` objects
 - **One function for all verbs** — `request(method, path, *, body, params, headers)`; the verb helpers are thin wrappers, so HEAD and OPTIONS get attachments too
-- Each request is an `allure.step(f"{method} {path}")` — a sub-step nested inside the Gherkin step, with `Query Params`, `Request Headers`, `Request Body`, `Status` and `Response Body` attachments (allure-python has no per-step *parameters*, so small attachments replace JS's `ctx.parameter`)
-- Header values are **trimmed** before sending. h11 (httpx's HTTP/1.1 layer) refuses `"Bearer "` with `LocalProtocolError: Illegal header value`; axios trimmed silently, so this reproduces exactly what the JS port put on the wire. The attachment shows the value as the step wrote it.
+- Each request is an `allure.step(f"{method} {path}")` — a sub-step nested inside the Gherkin step, with `Query Params`, `Request Headers`, `Request Body`, `Status` and `Response Body` attachments (allure-python has no per-step *parameters*, so small attachments carry that data)
+- Header values are **trimmed** before sending. h11 (httpx's HTTP/1.1 layer) refuses `"Bearer "` with `LocalProtocolError: Illegal header value` (RFC 7230 field-value grammar); trimming is what every mainstream HTTP client does, so `"Bearer "` reaches the server as `"Bearer"`. The attachment shows the value as the step wrote it.
 - `bearer_header(token)` adds the `Bearer ` prefix once and raises on `None`
 - Every **2xx JSON** response is validated against its documented contract (`responses.contract_for(method, path)`) inside a nested `Contract: <Name>` sub-step — see [Models Reference](Models-Reference#every-2xx-response-is-contract-checked-automatically)
 

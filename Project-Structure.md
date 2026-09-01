@@ -43,7 +43,7 @@ play-api-python/
 │       ├── basic_auth_steps.py         # GET /auth/basic steps
 │       └── options_steps.py            # OPTIONS endpoint step
 │
-└── features/play_qa_api/               # 18 feature files — copied verbatim from play-api-js
+└── features/play_qa_api/               # 18 feature files — the executable specification
     ├── CreateUserTests.feature … MailMessagesTests.feature
 ```
 
@@ -56,7 +56,7 @@ Dependencies live in the `dev` dependency group (the project itself has no runti
 -m 'Run and not Ignore and not Bug and not NotImplemented' --alluredir allure-results -p no:cacheprovider
 ```
 
-— the same default filter as `cucumber.js` in the JS project. A command-line `-m` overrides it.
+A command-line `-m` overrides it.
 
 ### `tests/conftest.py`
 Four responsibilities:
@@ -82,4 +82,4 @@ One module-level `httpx.Client(base_url, timeout)`. `request(method, path, *, bo
 Renders every scenario (outline rows included) with pytest-bdd's own parser and matches each step against the registered definitions, honouring keyword typing. Exit code 1 on any missing or ambiguous step. Run it before every live run.
 
 ### `allure-results/categories.json`
-Committed and kept in `allure-results/` for report generation; identical to the JS project. `.gitignore` excludes everything else in that directory.
+Committed and kept in `allure-results/` for report generation. `.gitignore` excludes everything else in that directory.

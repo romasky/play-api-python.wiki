@@ -18,7 +18,7 @@ Environment variables set in the shell or CI override `.env`.
 | Variable | Default | Description |
 |---|---|---|
 | `BASE_URL` | `https://www.play-qa.com` | API base URL for all requests |
-| `REQUEST_TIMEOUT` | `20` | Single httpx deadline in **seconds** (connect + read). The JS port used milliseconds (`20000`) |
+| `REQUEST_TIMEOUT` | `20` | Single httpx deadline in **seconds** (connect + read) |
 
 ---
 
@@ -58,7 +58,7 @@ markers = ["Run: …", "Smoke: …", "Positive: …", "Negative: …", "Flow: �
 |---|---|
 | `pythonpath = ["src"]` | `import play_api` works without installing the package |
 | `bdd_features_base_dir` | `scenarios("play_qa_api")` resolves relative to `features/` |
-| `-m 'Run and not …'` | Same default filter as `cucumber.js`; a command-line `-m` overrides it |
+| `-m 'Run and not …'` | Default tag filter; a command-line `-m` overrides it |
 | `--alluredir allure-results` | allure-pytest-bdd writes results next to the committed `categories.json` |
 | `-p no:cacheprovider` | no `.pytest_cache` noise |
 | `markers` | registered so tag-derived marks (`Run`, `Smoke`, …) do not trigger unknown-mark warnings |
