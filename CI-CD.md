@@ -34,7 +34,7 @@ Default when not specified: `Run and not Ignore and not Bug and not NotImplement
 | Step | What it does |
 |---|---|
 | `actions/checkout@v7` | Checks out the repo |
-| `astral-sh/setup-uv@v10` (`enable-cache: true`) | Installs uv and caches the package cache |
+| `astral-sh/setup-uv@v10.0.1` (`enable-cache: true`; setup-uv has no floating major tags past v7) | Installs uv and caches the package cache |
 | `uv sync --frozen` | Installs Python 3.12 (from `.python-version`) and the exact `uv.lock` set — fails if the lock is stale |
 | **Lint** | `ruff check .` · `ruff format --check .` · `mypy` · `python tools/check_steps.py` — fails fast before any HTTP call |
 | `actions/setup-node@v7` (Node 22) | Only for the Allure 3 CLI |
